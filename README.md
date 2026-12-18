@@ -23,3 +23,9 @@ Las pruebas comprueban claves presentes, ausentes, negativas, colisiones y colec
 
 ## Capturas
 La carpeta docs/capturas contiene vistas de la interfaz. Para regenerarlas después de compilar, ejecuta la aplicación con el argumento --captura seguido de una carpeta de destino. La aplicación guarda tres imágenes y se cierra.
+
+Para reproducir el experimento y generar un CSV:
+
+    dotnet run --project pruebas/Pruebas.csproj -c Release -- --experimento resultados.csv
+
+El reporte y los resultados medidos están en docs/.
