@@ -1,95 +1,23 @@
 namespace BusquedasWinForms;
 
-public sealed class Form1 : Form
+public partial class Form1 : Form
 {
-    private readonly ComboBox tamanos = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 105 };
-    private readonly TextBox clave = new() { Width = 130 };
-    private readonly DataGridView datosGrid = CrearGrid();
-    private readonly DataGridView resultadosGrid = CrearGrid();
-    private readonly Label estado = new() { AutoSize = true, ForeColor = Color.FromArgb(8, 106, 115) };
     private int[] datos = [], ordenados = [];
     private TablaHash tabla = new([]);
     private readonly Random azar = new(6102);
-    private static readonly Color Marino = Color.FromArgb(23, 54, 83);
-    private static readonly Color Verde = Color.FromArgb(8, 127, 140);
 
     public Form1()
     {
-        Text = "Laboratorio de búsquedas | Unidad 6";
-        ClientSize = new Size(1050, 680);
-        MinimumSize = new Size(850, 570);
-        StartPosition = FormStartPosition.CenterScreen;
-        Font = new Font("Segoe UI", 10);
-        BackColor = Color.FromArgb(244, 247, 249);
-        var raiz = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
-        raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
-        raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 108));
-        raiz.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
-        Controls.Add(raiz);
-
-        var cabecera = new Panel { Dock = DockStyle.Fill, BackColor = Marino, Padding = new Padding(20, 10, 10, 5) };
-        cabecera.Controls.Add(new Label { Text = "Laboratorio de búsquedas", ForeColor = Color.White,
-            Font = new Font("Segoe UI", 21, FontStyle.Bold), AutoSize = true, Location = new Point(20, 7) });
-        cabecera.Controls.Add(new Label { Text = "Unidad 6  |  Comparación de métodos", ForeColor = Color.LightCyan,
-            AutoSize = true, Location = new Point(22, 51) });
-        raiz.Controls.Add(cabecera, 0, 0);
-
-        var controles = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(15, 8, 5, 2),
-            WrapContents = true, BackColor = Color.White, AutoScroll = true };
-        controles.Controls.Add(new Label { Text = "Cantidad de datos", AutoSize = true, Margin = new Padding(3, 9, 3, 3) });
+        InitializeComponent();
         tamanos.Items.AddRange(new object[] { 100, 1000, 10000, 50000 });
         tamanos.SelectedIndex = 1;
-        controles.Controls.Add(tamanos);
-        controles.Controls.Add(Boton("Generar datos", (_, _) => Generar()));
-        controles.Controls.Add(new Label { Text = "Clave", AutoSize = true, Margin = new Padding(10, 9, 3, 3) });
-        controles.Controls.Add(clave);
-        controles.Controls.Add(Boton("Buscar", (_, _) => Buscar()));
-        controles.Controls.Add(Boton("Elegir presente", (_, _) => { if (datos.Length > 0) clave.Text = datos[azar.Next(datos.Length)].ToString(); }));
-        controles.Controls.Add(Boton("Evaluar 100 consultas", (_, _) => Evaluar()));
-        raiz.Controls.Add(controles, 0, 1);
-
-        var cuerpo = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(15, 12, 15, 8) };
-        cuerpo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
-        cuerpo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
-        cuerpo.Controls.Add(Seccion("Datos generados (primeros 100)", datosGrid), 0, 0);
-        cuerpo.Controls.Add(Seccion("Resultados de la búsqueda", resultadosGrid), 1, 0);
-        raiz.Controls.Add(cuerpo, 0, 2);
-        estado.Margin = new Padding(18, 7, 0, 0);
-        raiz.Controls.Add(estado, 0, 3);
+        generarBoton.Click += (_, _) => Generar();
+        buscarBoton.Click += (_, _) => Buscar();
+        presenteBoton.Click += (_, _) => {
+            if (datos.Length > 0) clave.Text = datos[azar.Next(datos.Length)].ToString();
+        };
+        evaluarBoton.Click += (_, _) => Evaluar();
         Shown += (_, _) => Generar();
-    }
-
-    private static Button Boton(string texto, EventHandler accion)
-    {
-        var b = new Button { Text = texto, AutoSize = true, Height = 32, FlatStyle = FlatStyle.Flat,
-            BackColor = Verde, ForeColor = Color.White, Margin = new Padding(4) };
-        b.FlatAppearance.BorderSize = 0;
-        b.Click += accion;
-        return b;
-    }
-
-    private static DataGridView CrearGrid() => new()
-    {
-        Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false,
-        AllowUserToDeleteRows = false, RowHeadersVisible = false,
-        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-        BackgroundColor = Color.White, BorderStyle = BorderStyle.FixedSingle,
-        EnableHeadersVisualStyles = false,
-        ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle { BackColor = Marino, ForeColor = Color.White },
-        AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle { BackColor = Color.FromArgb(234, 243, 244) },
-        SelectionMode = DataGridViewSelectionMode.FullRowSelect
-    };
-
-    private static Control Seccion(string titulo, Control contenido)
-    {
-        var p = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, Padding = new Padding(4) };
-        p.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
-        p.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        p.Controls.Add(new Label { Text = titulo, Font = new Font("Segoe UI", 11, FontStyle.Bold),
-            ForeColor = Marino, Dock = DockStyle.Fill });
-        p.Controls.Add(contenido);
-        return p;
     }
 
     private void Generar()

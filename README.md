@@ -29,3 +29,6 @@ Para reproducir el experimento y generar un CSV:
     dotnet run --project pruebas/Pruebas.csproj -c Release -- --experimento resultados.csv
 
 El reporte y los resultados medidos están en docs/.
+
+## Visual Studio y diseñador de Windows Forms
+Abre BusquedasWinForms.sln en Visual Studio. En el Explorador de soluciones, haz clic derecho en src/Form1.cs y selecciona Ver diseñador. La interfaz está en Form1.Designer.cs y los eventos en Form1.cs. Establece BusquedasWinForms como proyecto de inicio para ejecutar la aplicación.
