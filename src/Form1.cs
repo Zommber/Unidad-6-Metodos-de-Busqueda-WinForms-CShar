@@ -168,4 +168,26 @@ public sealed class Form1 : Form
                 (pasos[i] / 100.0).ToString("F2"));
         estado.Text = $"Evaluación con N = {datos.Length}  |  50 claves presentes y 50 ausentes  |  Promedios por consulta";
     }
+
+    public async Task CapturarDemostracion(string carpeta)
+    {
+        Directory.CreateDirectory(carpeta);
+        await Task.Delay(600);
+        Guardar("01_busqueda");
+        clave.Text = "-1";
+        Buscar();
+        await Task.Delay(300);
+        Guardar("02_ausente");
+        Evaluar();
+        await Task.Delay(300);
+        Guardar("03_evaluacion");
+        Close();
+
+        void Guardar(string nombre)
+        {
+            using var imagen = new Bitmap(Width, Height);
+            DrawToBitmap(imagen, new Rectangle(0, 0, Width, Height));
+            imagen.Save(Path.Combine(carpeta, nombre + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+        }
+    }
 }
